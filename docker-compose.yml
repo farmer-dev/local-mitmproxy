@@ -1,0 +1,21 @@
+services:
+  mitmproxy:
+    image: mitmproxy/mitmproxy:latest
+    container_name: local-proxy
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8081}:8081"
+      - "8001-8010:8001-8010"
+    volumes:
+      - ./entrypoint.sh:/entrypoint.sh:ro
+      - ./addons:/addons:ro
+      - ./logs:/logs
+      - mitmproxy-certs:/home/mitmproxy/.mitmproxy
+    env_file:
+      - .env
+    environment:
+      PYTHONUNBUFFERED: "1"
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+
+volumes:
+  mitmproxy-certs:
